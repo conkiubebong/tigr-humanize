@@ -1,7 +1,7 @@
 {
   "name": "tigr-humanize",
   "description": "Format byte counts and durations for display.",
-  "latest": "v0.2.0",
+  "latest": "v0.2.1",
   "versions": {
     "v0.1.4": {
       "url": "https://github.com/conkiubebong/tigr-humanize/releases/download/v0.1.4/tigr-humanize-v0.1.4.zip",
@@ -11,6 +11,12 @@
     },
     "v0.2.0": {
       "url": "https://github.com/conkiubebong/tigr-humanize/releases/download/v0.2.0/tigr-humanize-v0.2.0.zip",
+      "sha256": "d77b545aec79c64e82fc571aeb543b3037f5c217cdb2f81a6ac8669e57eff796",
+      "date": "2026-12-12",
+      "dependencies": {}
+    },
+    "v0.2.1": {
+      "url": "https://github.com/conkiubebong/tigr-humanize/releases/download/v0.2.1/tigr-humanize-v0.2.1.zip",
       "sha256": "d77b545aec79c64e82fc571aeb543b3037f5c217cdb2f81a6ac8669e57eff796",
       "date": "2026-12-12",
       "dependencies": {}

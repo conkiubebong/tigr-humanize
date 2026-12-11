@@ -1,0 +1,150 @@
+# tigr-humanize / floatfmt.tg
+#
+# Exact number text like the Rust standard library prints it, for programs that must match the
+# output of a Rust original byte for byte:
+#
+#   format_f64_display(x)       Rust `format!("{}", x)` of an f64: the shortest digits that read back as
+#                               the same double, in plain notation (never an exponent): 1.5,
+#                               0.0000001, 100000000000000000000, NaN, inf, -inf, and -0 for
+#                               negative zero.
+#   format_f32_fixed(x, places) Rust `format!("{:.N}", x)` of an f32 held in a float: the exact
+#                               binary value rounded to N decimal places, ties to even (0.125 with
+#                               2 places is 0.12), so 1.0005f32 prints 1.000 and 2.5 with 0 places
+#                               prints 2. NaN, inf and -inf as Rust does.
+#
+# Known limits: `format_f64_display` takes its digits from `str(x)`; when the exact value of a double is\n# a tie at the 17th digit (1341538170625153.25) Tigr prints the even neighbour and Rust the upper one.\n# `format_f32_fixed` supports 0 to 9 places; values with an f32 exponent above 2**100
+# are written with a digit-by-digit multiplication, which is slow but exact.
+
+def _ff_digits_of(x: float) -> list[str]:
+    """Shortest decimal digits of a positive double as [digits, exp10]: the value is
+    `int(digits) * 10 ** exp10`. Reads the text of `str(x)`."""
+    s: str = str(x)
+    exp: int = 0
+    mant: str = s
+    epos: int = s.find("e")
+    if epos >= 0:
+        mant = s[0:epos]
+        exp = int(s[epos + 1:])
+    dot: int = mant.find(".")
+    digits: str = mant
+    if dot >= 0:
+        digits = mant[0:dot] + mant[dot + 1:]
+        exp -= len(mant) - dot - 1
+    a: int = 0
+    while a < len(digits) - 1 and digits[a] == "0":
+        a += 1
+    digits = digits[a:]
+    b: int = len(digits)
+    while b > 1 and digits[b - 1] == "0":
+        b -= 1
+        exp += 1
+    digits = digits[0:b]
+    return [digits, str(exp)]
+
+
+def _ff_negative(x: float) -> bool:
+    """True for negative numbers and negative zero (a zero's sign is read from its binary32 pattern)."""
+    if x < 0.0:
+        return True
+    if x == 0.0:
+        return f32_bits(x) >= 2147483648
+    return False
+
+
+def format_f64_display(x: float) -> str:
+    """Rust `{}` of an f64 (see the file header)."""
+    if x != x:
+        return "NaN"
+    if x > 1.7976931348623157e308:
+        return "inf"
+    if x < -1.7976931348623157e308:
+        return "-inf"
+    sign: str = ""
+    v: float = x
+    if _ff_negative(x):
+        sign = "-"
+        v = -x
+    if v == 0.0:
+        return sign + "0"
+    base: list[str] = _ff_digits_of(v)
+    digits: str = base[0]
+    exp: int = int(base[1])
+    if exp >= 0:
+        return sign + digits + "0" * exp
+    point: int = len(digits) + exp
+    if point > 0:
+        return sign + digits[0:point] + "." + digits[point:]
+    return sign + "0." + "0" * (0 - point) + digits
+
+
+def _ff_times_pow2(n: int, e: int) -> str:
+    """Decimal text of `n * 2**e` for non-negative `n` and `e` (digit-by-digit doubling)."""
+    digs: list[int] = []
+    t: int = n
+    if t == 0:
+        digs.append(0)
+    while t > 0:
+        digs.append(t % 10)
+        t = t // 10
+    for k in range(e):
+        carry: int = 0
+        for i in range(len(digs)):
+            d: int = digs[i] * 2 + carry
+            digs[i] = d % 10
+            carry = d // 10
+        if carry > 0:
+            digs.append(carry)
+    out: str = ""
+    i2: int = len(digs) - 1
+    while i2 >= 0:
+        out += str(digs[i2])
+        i2 -= 1
+    return out
+
+
+def format_f32_fixed(x: float, places: int) -> str:
+    """Rust `{:.N}` of an f32 (see the file header). `places` is 0 to 9."""
+    if x != x:
+        return "NaN"
+    if x > 3.4028234663852886e38:
+        return "inf"
+    if x < -3.4028234663852886e38:
+        return "-inf"
+    bits: int = f32_bits(x)
+    neg: bool = bits >= 2147483648
+    expo: int = (bits >> 23) & 255
+    frac: int = bits & 8388607
+    mant: int = frac
+    e2: int = -149
+    if expo != 0:
+        mant = frac + 8388608
+        e2 = expo - 150
+    scale: int = 1
+    for i in range(places):
+        scale = scale * 10
+    digits: str = ""
+    if e2 >= 0:
+        digits = _ff_times_pow2(mant * scale, e2)
+    else:
+        sh: int = 0 - e2
+        num: int = mant * scale
+        if sh >= 62:
+            digits = "0"
+        else:
+            q: int = num >> sh
+            rem: int = num - (q << sh)
+            half: int = 1 << (sh - 1)
+            if rem > half:
+                q += 1
+            elif rem == half:
+                if q % 2 == 1:
+                    q += 1
+            digits = str(q)
+    sign: str = ""
+    if neg:
+        sign = "-"
+    if places == 0:
+        return sign + digits
+    while len(digits) <= places:
+        digits = "0" + digits
+    return sign + digits[0:len(digits) - places] + "." + digits[len(digits) - places:]

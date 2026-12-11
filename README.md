@@ -15,6 +15,12 @@ Install `tigr-humanize` with `daomai install tigr-humanize` and import `humanize
 
 The functions produce fixed display strings with a decimal point and compact unit suffixes.
 
+## Exact Rust number text (`floatfmt`, v0.2.0)
+
+Import `floatfmt` when output must match a Rust program byte for byte. `format_f64_display(x)` is Rust `format!("{}", x)` for an `f64` (shortest round-trip digits, plain notation, `NaN`, `inf`, `-0`). `format_f32_fixed(x, places)` is `format!("{:.N}", x)` for an `f32` value held in a float (exact binary value rounded to N places, ties to even, N = 0 to 9). Tests compare 32,762 cases with the Rust standard library (`tests/gen_floatfmt` makes the golden files). One known difference: a double whose exact value is a tie at the 17th digit (for example 1341538170625153.25) prints the even neighbour in Tigr `str()` and the upper one in Rust.
+
+Test: `powershell -ExecutionPolicy Bypass -File tests\run_tests.ps1`.
+
 ## Install
 
 Run from the consumer project's directory.

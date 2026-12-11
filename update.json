@@ -1,6 +1,7 @@
 {
   "name": "tigr-humanize",
   "description": "Format byte counts and durations for display.",
+  "imports": ["humanize", "floatfmt"],
   "latest": "v0.1.4",
   "versions": {
     "v0.1.4": {

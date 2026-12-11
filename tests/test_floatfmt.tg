@@ -1,0 +1,65 @@
+# tests/test_floatfmt.tg: floatfmt.tg against the Rust standard library.
+# Run: build with --path <module folder>, then run with the folder of the golden files as argument.
+
+import fs
+import sys
+from floatfmt import *
+
+
+def bits_float(h: str) -> float:
+    """The float of a binary32 pattern given as hex."""
+    v: int = 0
+    for ch in h:
+        c: int = ord(ch)
+        d: int = c - 48
+        if c >= 97:
+            d = c - 87
+        v = v * 16 + d
+    return f32_from_bits(v)
+
+
+def num_of(s: str) -> float:
+    """The float of a key of golden_f64.txt."""
+    if s == "nan":
+        return float("nan")
+    if s == "inf":
+        return float("inf")
+    if s == "-inf":
+        return float("-inf")
+    return float(s)
+
+
+def main() -> None:
+    dir: str = "tests"
+    if len(sys.argv) > 1:
+        dir = sys.argv[1]
+    passed: int = 0
+    failed: int = 0
+    for line in fs.read_text(dir + "/golden_f64.txt").split("\n"):
+        if line == "":
+            continue
+        at: int = line.find(" ")
+        got: str = format_f64_display(num_of(line[0:at]))
+        if got == line[at + 1:]:
+            passed += 1
+        else:
+            failed += 1
+            if failed <= 10:
+                print("FAIL f64 " + line[0:at] + " got " + got + " want " + line[at + 1:])
+    for line in fs.read_text(dir + "/golden_f32.txt").split("\n"):
+        if line == "":
+            continue
+        p: list[str] = line.split(" ")
+        got2: str = format_f32_fixed(bits_float(p[0]), int(p[1]))
+        if got2 == p[2]:
+            passed += 1
+        else:
+            failed += 1
+            if failed <= 10:
+                print("FAIL f32 " + line + " got " + got2)
+    print("floatfmt: passed=" + str(passed) + " failed=" + str(failed))
+    if failed > 0 or passed == 0:
+        sys.exit(1)
+
+
+main()

@@ -33,3 +33,5 @@ Generated from the current .tg source tree for **tigr-humanize**.
 ## Dependencies
 
 - No import edges found.
+
+- `floatfmt.tg` (import `floatfmt`): `format_f64_display` (Rust `{}` of an f64), `format_f32_fixed` (Rust `{:.N}` of an f32).

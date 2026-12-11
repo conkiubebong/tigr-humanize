@@ -1,0 +1,25 @@
+"""Compare byte size displays with exact decimal reference fixtures."""
+
+import fs
+import sys
+from humanize import humanize_bytes_binary, humanize_bytes_decimal
+
+
+def main(path: str) -> None:
+    count: int = 0
+    for row in fs.read_text(path).replace("\r\n", "\n").split("\n"):
+        if row != "":
+            cells: list[str] = row.split("|")
+            assert len(cells) == 3
+            size: int = int(cells[0])
+            binary: str = humanize_bytes_binary(size)
+            decimal: str = humanize_bytes_decimal(size)
+            if binary != cells[1] or decimal != cells[2]:
+                print("mismatch", size, binary, decimal, "expected", cells[1], cells[2])
+                assert False
+            count += 1
+    assert count >= 100
+    print("PASS exact IEC and SI formatting for", count, "signed integer inputs")
+
+
+main(sys.argv[len(sys.argv) - 1])

@@ -1,10 +1,7 @@
 # tigr-humanize / humanize.tg
 #
-# Pure-Tigr human-readable byte-size and duration formatting, equivalent to
-# Go's `github.com/dustin/go-humanize` (used by daomai-router-minios's Go
-# code as ad-hoc inline formatting - the survey marked this "trivial, could
-# be hand-rolled"; this module does exactly that, once, as a real tested
-# library instead of scattering the same arithmetic through app code).
+# Pure-Tigr human-readable byte sizes and compact durations. The exposed
+# formatting conventions are documented in README.md.
 #
 # CONVENTIONS CHOSEN (documented here per the task brief; see README.md for
 # the worked table this was hand-checked against):
@@ -32,34 +29,36 @@
 #    not calendar-scale, and "day" is as coarse as go-humanize's own
 #    `Time`/`RelTime` family gets without picking a reference instant.
 
+_IEC_UNITS: list[str] = ["KiB", "MiB", "GiB", "TiB", "PiB"]
+_SI_UNITS: list[str] = ["KB", "MB", "GB", "TB", "PB"]
+
+
 def humanize_bytes_binary(n: int) -> str:
     """1024-based (IEC) human-readable byte size: 'B', 'KiB', 'MiB', 'GiB',
     'TiB', 'PiB'. Values below 1024 are printed as a bare integer with no
     decimal point (e.g. '512 B'); at or above 1024 the result has exactly
     one decimal digit (e.g. '1.5 KiB')."""
-    if n < 1024:
-        return str(n) + " B"
-    units = ["KiB", "MiB", "GiB", "TiB", "PiB"]
-    value = n / 1024.0
-    unit_idx = 0
-    while value >= 1024.0 and unit_idx < len(units) - 1:
-        value = value / 1024.0
-        unit_idx = unit_idx + 1
-    return format_one_decimal(value) + " " + units[unit_idx]
+    return _humanize_bytes(n, 1024, _IEC_UNITS)
 
 def humanize_bytes_decimal(n: int) -> str:
     """1000-based (SI) human-readable byte size: 'B', 'KB', 'MB', 'GB',
     'TB', 'PB'. Same formatting convention as `humanize_bytes_binary` but
     with a 1000 divisor/threshold instead of 1024."""
-    if n < 1000:
+    return _humanize_bytes(n, 1000, _SI_UNITS)
+
+
+def _humanize_bytes(n: int, base: int, units: list[str]) -> str:
+    if n < base:
         return str(n) + " B"
-    units = ["KB", "MB", "GB", "TB", "PB"]
-    value = n / 1000.0
-    unit_idx = 0
-    while value >= 1000.0 and unit_idx < len(units) - 1:
-        value = value / 1000.0
-        unit_idx = unit_idx + 1
-    return format_one_decimal(value) + " " + units[unit_idx]
+    scale: int = base
+    index: int = 0
+    while index + 1 < len(units) and n // scale >= base:
+        scale *= base
+        index += 1
+    whole: int = n // scale
+    # Only multiply the remainder. The largest scale is 1024^5.
+    tenths: int = ((n % scale) * 10 + scale // 2) // scale
+    return str(whole + tenths // 10) + "." + str(tenths % 10) + " " + units[index]
 
 def format_one_decimal(value: float) -> str:
     """Render `value` with exactly one digit after the decimal point

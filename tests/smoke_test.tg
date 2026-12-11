@@ -109,4 +109,5 @@ if humanize_duration(90000) != "1d1h":
     print("FAIL humanize_duration(90000)")
     ok = False
 
+assert ok
 print("ALL OK: " + str(ok))

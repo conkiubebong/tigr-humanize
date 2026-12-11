@@ -4,7 +4,7 @@ Format byte counts and durations for display.
 
 ## Capabilities
 
-Install `tigr-humanize` with `daomai install tigr-humanize` and import `humanize`. There are no external module dependencies. The release declares Windows x64.
+Install `tigr-humanize` with `daomai install tigr-humanize` and import `humanize`. There are no external module dependencies. The release declares Windows x64. In the current source, byte counts and durations also pass native tests on Linux x64.
 
 | Task | Public API | Source |
 | --- | --- | --- |
@@ -47,7 +47,7 @@ daomai build tests/smoke_test.tg --path . --release -o module-test
 ./module-test
 ```
 
-On Windows use `module-test.exe` for the output and executable. Verified native hosts: windows-x64.
+On Windows use `module-test.exe` for the output and executable. The byte-size and duration smoke tests run natively on Windows x64 and Debian WSL x64 from source. Generate the rounding fixture with `python tests/reference_sizes.py SIZES.txt`. Build `tests/format_edges.tg` with the same paths and pass the absolute `SIZES.txt` to the executable.
 
 ## Metadata and license
 
@@ -60,11 +60,13 @@ Import each function with `from humanize import <name>`.
 
 | Public API | Behavior |
 | --- | --- |
-| `humanize_bytes_binary(n: int) -> str` | Format a byte count in IEC units. Counts below 1024 use whole bytes, and larger counts use one decimal place. |
+| `humanize_bytes_binary(n: int) -> str` | Format a byte count in IEC units. Counts below 1024 use whole bytes, and larger counts round to one decimal place using exact integer arithmetic. |
 | `humanize_bytes_decimal(n: int) -> str` | Format a byte count in SI units using the same convention with a threshold of 1000. |
 | `format_one_decimal(value: float) -> str` | Format a nonnegative value with one decimal place, rounding to the nearest tenth. |
 | `humanize_duration(seconds: int) -> str` | Format nonnegative whole seconds as days, hours, minutes and seconds. Omit zero-valued units and print `0s` for zero. |
 
+
+The byte-size functions choose the unit before rounding. For example, `19049999999999999` bytes formats as `19.0 PB` in SI units. Direct use of the separate `format_one_decimal(float)` helper still requires native floating-point support on the selected target.
 
 ## Module map
 

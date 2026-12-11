@@ -2,7 +2,7 @@
 
 ## Capabilities
 
-Install `tigr-humanize` with `daomai install tigr-humanize` and import `humanize`. There are no external module dependencies. The release declares Windows x64.
+Install `tigr-humanize` with `daomai install tigr-humanize` and import `humanize`. There are no external module dependencies. The release declares Windows x64. Current source byte-size and duration formatting also pass native tests on Linux x64.
 
 | Task | Public API | Source |
 | --- | --- | --- |
@@ -11,7 +11,7 @@ Install `tigr-humanize` with `daomai install tigr-humanize` and import `humanize
 | Render nonnegative whole seconds as compact days, hours, minutes and seconds | `humanize_duration` | `humanize.tg` |
 | Format nonnegative values with one decimal digit | `format_one_decimal` | `humanize.tg` |
 
-The functions produce fixed display strings with a decimal point and compact unit suffixes.
+Byte-size functions use exact integer rounding. The separate float helper requires a backend with floating-point support.
 
 See the [consumer example](README.md#import).
 

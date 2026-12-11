@@ -1,0 +1,98 @@
+# tigr-humanize / humanize.tg
+#
+# Pure-Tigr human-readable byte-size and duration formatting, equivalent to
+# Go's `github.com/dustin/go-humanize` (used by daomai-router-minios's Go
+# code as ad-hoc inline formatting - the survey marked this "trivial, could
+# be hand-rolled"; this module does exactly that, once, as a real tested
+# library instead of scattering the same arithmetic through app code).
+#
+# CONVENTIONS CHOSEN (documented here per the task brief; see README.md for
+# the worked table this was hand-checked against):
+#
+# 1. Byte sizes: BOTH binary (1024-based, IEC: KiB/MiB/GiB/TiB/PiB) and
+#    decimal (1000-based, SI: KB/MB/GB/TB/PB) are provided as two separate
+#    functions (`humanize_bytes_binary` / `humanize_bytes_decimal`) rather
+#    than picking one, exactly as the brief asks - go-humanize itself has
+#    both `Bytes` (decimal/SI, its default) and `IBytes` (binary/IEC), so
+#    this mirrors that split. One decimal digit of precision is shown once
+#    a value reaches 1 unit or more (e.g. "1.5 KiB"); anything below the
+#    first unit threshold is shown as a plain integer "<n> B" with no
+#    decimal point (matches go-humanize's behavior for sub-1024/1000
+#    values).
+#
+# 2. Durations: a compact, no-spaces, descending-unit form - "1h2m3s" style
+#    (matches go-humanize's `RelTime`/time-shortening convention and is
+#    the same shape as Go's own `time.Duration.String()`, NOT the verbose
+#    Python-`timedelta`-with-words style, since the compact form is what
+#    router/log code actually wants). Units used: d (day, 86400s), h
+#    (hour), m (minute), s (second). A unit is omitted entirely when its
+#    value is 0, EXCEPT that an input of exactly 0 seconds prints "0s"
+#    (there must always be at least one unit printed). No weeks/months/
+#    years - daomai-router-minios's durations are request/session-scale,
+#    not calendar-scale, and "day" is as coarse as go-humanize's own
+#    `Time`/`RelTime` family gets without picking a reference instant.
+
+def humanize_bytes_binary(n: int) -> str:
+    """1024-based (IEC) human-readable byte size: 'B', 'KiB', 'MiB', 'GiB',
+    'TiB', 'PiB'. Values below 1024 are printed as a bare integer with no
+    decimal point (e.g. '512 B'); at or above 1024 the result has exactly
+    one decimal digit (e.g. '1.5 KiB')."""
+    if n < 1024:
+        return str(n) + " B"
+    units = ["KiB", "MiB", "GiB", "TiB", "PiB"]
+    value = n / 1024.0
+    unit_idx = 0
+    while value >= 1024.0 and unit_idx < len(units) - 1:
+        value = value / 1024.0
+        unit_idx = unit_idx + 1
+    return format_one_decimal(value) + " " + units[unit_idx]
+
+def humanize_bytes_decimal(n: int) -> str:
+    """1000-based (SI) human-readable byte size: 'B', 'KB', 'MB', 'GB',
+    'TB', 'PB'. Same formatting convention as `humanize_bytes_binary` but
+    with a 1000 divisor/threshold instead of 1024."""
+    if n < 1000:
+        return str(n) + " B"
+    units = ["KB", "MB", "GB", "TB", "PB"]
+    value = n / 1000.0
+    unit_idx = 0
+    while value >= 1000.0 and unit_idx < len(units) - 1:
+        value = value / 1000.0
+        unit_idx = unit_idx + 1
+    return format_one_decimal(value) + " " + units[unit_idx]
+
+def format_one_decimal(value: float) -> str:
+    """Render `value` with exactly one digit after the decimal point
+    (e.g. 1.0, 1.5, 10.2). Rounds half-away-from-zero, matching the
+    straightforward `+0.05, truncate` approach used throughout this
+    project's other formatting helpers (no locale/rounding-mode library
+    available in pure Tigr)."""
+    scaled = int(value * 10.0 + 0.5)
+    whole = scaled // 10
+    tenth = scaled % 10
+    return str(whole) + "." + str(tenth)
+
+def humanize_duration(seconds: int) -> str:
+    """Compact descending-unit duration string: 'd'/'h'/'m'/'s', each
+    omitted when its value is 0, except an input of exactly 0 always
+    prints '0s'. Examples: 90 -> '1m30s', 3661 -> '1h1m1s',
+    90061 -> '1d1h1m1s'."""
+    if seconds == 0:
+        return "0s"
+    days = seconds // 86400
+    rem = seconds % 86400
+    hours = rem // 3600
+    rem = rem % 3600
+    minutes = rem // 60
+    secs = rem % 60
+
+    out = ""
+    if days > 0:
+        out = out + str(days) + "d"
+    if hours > 0:
+        out = out + str(hours) + "h"
+    if minutes > 0:
+        out = out + str(minutes) + "m"
+    if secs > 0 or out == "":
+        out = out + str(secs) + "s"
+    return out

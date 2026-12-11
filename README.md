@@ -1,0 +1,59 @@
+# tigr-humanize
+
+Format byte counts and durations for display.
+
+## Install
+
+Run from the consumer project's directory.
+
+```sh
+daomai install tigr-humanize
+```
+
+You can also pass the ZIP URL from the [latest release](https://github.com/conkiubebong/tigr-humanize/releases/latest) to `daomai install`.
+
+## Import
+
+Save as `app.tg` and run `daomai run app.tg` after installation.
+
+```tigr
+from humanize import humanize_bytes_binary, humanize_duration
+
+print(humanize_bytes_binary(1536))
+print(humanize_duration(3661))
+```
+
+This prints `1.5 KiB` and `1h1m1s`. The distribution `tigr-humanize` exposes `humanize.tg` as `humanize` and has no runtime module dependencies.
+
+## Test
+
+From this repository, check out any dependency repos beside it and run the release-profile test.
+
+```sh
+daomai build tests/smoke_test.tg --path . --release -o module-test
+./module-test
+```
+
+On Windows use `module-test.exe` for the output and executable. Verified native hosts: windows-x64.
+
+## Metadata and license
+
+[update.json](update.json) records the release ZIP, SHA-256, public imports and dependencies.
+
+[LICENSE-APACHE](LICENSE-APACHE), [LICENSE-MIT](LICENSE-MIT)
+## API reference
+
+Import each function with `from humanize import <name>`.
+
+| Public API | Behavior |
+| --- | --- |
+| `humanize_bytes_binary(n: int) -> str` | Format a byte count in IEC units. Counts below 1024 use whole bytes, and larger counts use one decimal place. |
+| `humanize_bytes_decimal(n: int) -> str` | Format a byte count in SI units using the same convention with a threshold of 1000. |
+| `format_one_decimal(value: float) -> str` | Format a nonnegative value with one decimal place, rounding to the nearest tenth. |
+| `humanize_duration(seconds: int) -> str` | Format nonnegative whole seconds as days, hours, minutes and seconds. Omit zero-valued units and print `0s` for zero. |
+
+
+## Module map
+
+See [MODULE_MAP.md](MODULE_MAP.md) for source ownership, public API signatures and import/dependency edges.
+

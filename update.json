@@ -1,0 +1,19 @@
+{
+  "name": "tigr-humanize",
+  "description": "Format byte counts and durations for display.",
+  "latest": "v0.1.4",
+  "versions": {
+    "v0.1.4": {
+      "url": "https://github.com/conkiubebong/tigr-humanize/releases/download/v0.1.4/tigr-humanize-v0.1.4.zip",
+      "sha256": "9328ef381d35f39455aafb7e6488e6c7940df50ddbb8075725d77dca167e0c39",
+      "date": "2026-12-11",
+      "dependencies": {}
+    }
+  },
+  "imports": [
+    "humanize"
+  ],
+  "verified_targets": [
+    "windows-x64"
+  ]
+}

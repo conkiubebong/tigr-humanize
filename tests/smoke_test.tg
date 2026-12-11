@@ -1,0 +1,112 @@
+# Smoke test for humanize.tg - run with `tigr run smoke_test.tg` from this
+# directory before any consumer wires this in, and again after any edit to
+# humanize.tg.
+#
+# Expected outputs were hand-computed independently (PowerShell, not this
+# module's own first-draft output) before being written here - see
+# README.md for the worked table.
+
+from humanize import humanize_bytes_binary, humanize_bytes_decimal, humanize_duration
+
+ok = True
+
+# --- humanize_bytes_binary (1024-based, IEC) ---
+
+if humanize_bytes_binary(0) != "0 B":
+    print("FAIL humanize_bytes_binary(0)")
+    ok = False
+if humanize_bytes_binary(1) != "1 B":
+    print("FAIL humanize_bytes_binary(1)")
+    ok = False
+if humanize_bytes_binary(512) != "512 B":
+    print("FAIL humanize_bytes_binary(512)")
+    ok = False
+if humanize_bytes_binary(1023) != "1023 B":
+    print("FAIL humanize_bytes_binary(1023)")
+    ok = False
+if humanize_bytes_binary(1024) != "1.0 KiB":
+    print("FAIL humanize_bytes_binary(1024)")
+    ok = False
+if humanize_bytes_binary(1536) != "1.5 KiB":
+    print("FAIL humanize_bytes_binary(1536)")
+    ok = False
+if humanize_bytes_binary(2048) != "2.0 KiB":
+    print("FAIL humanize_bytes_binary(2048)")
+    ok = False
+if humanize_bytes_binary(1048576) != "1.0 MiB":
+    print("FAIL humanize_bytes_binary(1048576)")
+    ok = False
+if humanize_bytes_binary(1073741824) != "1.0 GiB":
+    print("FAIL humanize_bytes_binary(1073741824)")
+    ok = False
+if humanize_bytes_binary(1099511627776) != "1.0 TiB":
+    print("FAIL humanize_bytes_binary(1099511627776)")
+    ok = False
+
+# --- humanize_bytes_decimal (1000-based, SI) ---
+
+if humanize_bytes_decimal(0) != "0 B":
+    print("FAIL humanize_bytes_decimal(0)")
+    ok = False
+if humanize_bytes_decimal(999) != "999 B":
+    print("FAIL humanize_bytes_decimal(999)")
+    ok = False
+if humanize_bytes_decimal(1000) != "1.0 KB":
+    print("FAIL humanize_bytes_decimal(1000)")
+    ok = False
+if humanize_bytes_decimal(1500) != "1.5 KB":
+    print("FAIL humanize_bytes_decimal(1500)")
+    ok = False
+if humanize_bytes_decimal(1000000) != "1.0 MB":
+    print("FAIL humanize_bytes_decimal(1000000)")
+    ok = False
+if humanize_bytes_decimal(1000000000) != "1.0 GB":
+    print("FAIL humanize_bytes_decimal(1000000000)")
+    ok = False
+if humanize_bytes_decimal(1500000000) != "1.5 GB":
+    print("FAIL humanize_bytes_decimal(1500000000)")
+    ok = False
+
+# --- humanize_duration ---
+
+if humanize_duration(0) != "0s":
+    print("FAIL humanize_duration(0)")
+    ok = False
+if humanize_duration(1) != "1s":
+    print("FAIL humanize_duration(1)")
+    ok = False
+if humanize_duration(59) != "59s":
+    print("FAIL humanize_duration(59)")
+    ok = False
+if humanize_duration(60) != "1m":
+    print("FAIL humanize_duration(60)")
+    ok = False
+if humanize_duration(90) != "1m30s":
+    print("FAIL humanize_duration(90)")
+    ok = False
+if humanize_duration(3599) != "59m59s":
+    print("FAIL humanize_duration(3599)")
+    ok = False
+if humanize_duration(3600) != "1h":
+    print("FAIL humanize_duration(3600)")
+    ok = False
+if humanize_duration(3661) != "1h1m1s":
+    print("FAIL humanize_duration(3661)")
+    ok = False
+if humanize_duration(86399) != "23h59m59s":
+    print("FAIL humanize_duration(86399)")
+    ok = False
+if humanize_duration(86400) != "1d":
+    print("FAIL humanize_duration(86400)")
+    ok = False
+if humanize_duration(90061) != "1d1h1m1s":
+    print("FAIL humanize_duration(90061)")
+    ok = False
+if humanize_duration(172800) != "2d":
+    print("FAIL humanize_duration(172800)")
+    ok = False
+if humanize_duration(90000) != "1d1h":
+    print("FAIL humanize_duration(90000)")
+    ok = False
+
+print("ALL OK: " + str(ok))

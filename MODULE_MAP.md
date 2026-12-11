@@ -1,5 +1,20 @@
 # Module map
 
+## Capabilities
+
+Install `tigr-humanize` with `daomai install tigr-humanize` and import `humanize`. There are no external module dependencies. The release declares Windows x64.
+
+| Task | Public API | Source |
+| --- | --- | --- |
+| Format byte counts in IEC units such as KiB and MiB | `humanize_bytes_binary` | `humanize.tg` |
+| Format byte counts in decimal SI units such as KB and MB | `humanize_bytes_decimal` | `humanize.tg` |
+| Render nonnegative whole seconds as compact days, hours, minutes and seconds | `humanize_duration` | `humanize.tg` |
+| Format nonnegative values with one decimal digit | `format_one_decimal` | `humanize.tg` |
+
+The functions produce fixed display strings with a decimal point and compact unit suffixes.
+
+See the [consumer example](README.md#import).
+
 Generated from the current .tg source tree for **tigr-humanize**.
 
 - Distribution/import identifiers: `humanize`
